@@ -1,19 +1,18 @@
-# Build stage
+
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
-WORKDIR /src
- 
+
+WORKDIR /app
+
 COPY *.csproj ./
 RUN dotnet restore
- 
-COPY . .
-RUN dotnet publish -c Release -o /app/publish
- 
-# Runtime stage
-FROM mcr.microsoft.com/dotnet/runtime:10.0 AS final
+
+COPY . ./
+RUN dotnet publish -c Release -o /out
+
+FROM mcr.microsoft.com/dotnet/runtime:10.0
+
 WORKDIR /app
- 
-COPY --from=build /app/publish .
- 
-ENV BOT_TOKEN=""
- 
+
+COPY --from=build /out .
+
 ENTRYPOINT ["dotnet", "TelegramBot.dll"]

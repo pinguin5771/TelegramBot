@@ -1,7 +1,5 @@
-﻿using Microsoft.EntityFrameworkCore;
-using System;
-using System.Collections.Generic;
-using System.Text;
+﻿
+using Microsoft.EntityFrameworkCore;
 
 namespace TelegramBot;
 
@@ -9,51 +7,30 @@ public class BotDbContext : DbContext
 {
     public DbSet<TelegramUser> Users => Set<TelegramUser>();
     public DbSet<TelegramMessage> Messages => Set<TelegramMessage>();
+    public DbSet<Reminder> Reminders => Set<Reminder>();
 
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
     {
-        optionsBuilder.UseSqlite("Data Source=pvtelegrambot.db");
+        string connectionString =
+            Environment.GetEnvironmentVariable("DB_CONNECTION")!;
+
+        optionsBuilder.UseNpgsql(connectionString);
     }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
-        modelBuilder.Entity<TelegramUser>(entity =>
-        {
-            entity.HasKey(u => u.Id);
+        modelBuilder.Entity<TelegramUser>()
+            .HasIndex(u => u.TelegramId)
+            .IsUnique();
 
-            entity.HasIndex(u => u.TelegramId)
-                .IsUnique();
+        modelBuilder.Entity<TelegramMessage>()
+            .HasOne(m => m.Sender)
+            .WithMany(u => u.Messages)
+            .HasForeignKey(m => m.SenderId);
 
-            entity.Property(u => u.Username)
-                .HasMaxLength(100);
-
-            entity.Property(u => u.FirstName)
-                .IsRequired()
-                .HasMaxLength(100);
-
-            entity.Property(u => u.LastName)
-                .HasMaxLength(100);
-
-            entity.Property(u => u.CreatedAt)
-                .HasDefaultValueSql("CURRENT_TIMESTAMP");
-        });
-
-        modelBuilder.Entity<TelegramMessage>(entity =>
-        {
-            entity.HasKey(m => m.Id);
-
-            entity.Property(m => m.Text)
-                .HasMaxLength(4096);
-
-            entity.Property(m => m.CreatedAt)
-                .HasDefaultValueSql("CURRENT_TIMESTAMP");
-
-            entity.HasOne(m => m.Sender)
-                .WithMany(u => u.Messages)
-                .HasForeignKey(m => m.SenderId)
-                .OnDelete(DeleteBehavior.Cascade);
-
-            entity.HasIndex(m => m.TelegramId);
-        });
+        modelBuilder.Entity<Reminder>()
+            .HasOne(r => r.User)
+            .WithMany()
+            .HasForeignKey(r => r.UserId);
     }
 }

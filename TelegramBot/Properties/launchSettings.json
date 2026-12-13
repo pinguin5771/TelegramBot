@@ -1,10 +1,7 @@
 {
   "profiles": {
     "TelegramBot": {
-      "commandName": "Project",
-      "environmentVariables": {
-        "BOT_TOKEN": "9185092702:AAHV-wYWY12ugpM35En7PvD7fpGGUm3zdN0"
-      }
+      "commandName": "Project"
     }
   }
 }
